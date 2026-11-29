@@ -1,0 +1,125 @@
+{
+  "title": "Souche — choisir l'univers visuel",
+  "question": "Le tirage a attribué « Le calepinage ». Tu le gardes, tu prends une autre carte, ou tu relances.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Le calepinage",
+      "kicker": "THE ROLL",
+      "lineage": "le plan de pose du carreleur sur papier quadrillé",
+      "thesis": "Chaque quantité se dessine à l'échelle sur le quadrillé : la cote devient le métré, le métré devient le devis.",
+      "palette": ["#F3F6FA", "#B7C8E2", "#26282C", "#F2C200", "#5B3C9E"],
+      "materials": ["papier quadrillé 5 mm", "mine graphite", "ruban de mètre jaune", "cachet violet"],
+      "viewport": "Accueil sur la feuille quadrillée : bande jaune « 2 devis à relancer » en tête, devis en cartouches de plan, gros bouton ruban « Nouveau devis ».",
+      "risk": "Le quadrillé tourne au gadget scolaire s'il décore au lieu de porter les cotes.",
+      "raised": [
+        { "from": "challenger-splitflap", "raise": "« À relancer » se lit comme un tableau d'horaires : rangées classées par jours d'attente, l'état change la rangée sans casser la grille." },
+        { "from": "challenger-annual", "raise": "Un seul accent réservé à la preuve humaine : le cachet violet n'apparaît que sur un devis signé." },
+        { "from": "challenger-laban", "raise": "La longueur dit la quantité : chaque ligne porte une barre au ruban proportionnelle à son poids dans le total." },
+        { "from": "challenger-rail", "raise": "Les états sont des marques de crayon : brouillon pointillé, envoyé tracé, accepté coché, refusé barré ; aucun arrondi." },
+        { "from": "challenger-wall", "raise": "Un seul devis ouvert à la fois : il grandit sur place, le reste de la liste recule." }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "label": "Le cachet et le bon carboné",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "bons de commande autocopiants de quincaillerie et cachet rond d'entreprise",
+      "thesis": "Le devis comme le bon carboné de la droguerie, validé par le cachet rond de l'entreprise.",
+      "palette": ["#FBFAF6", "#F6D7DF", "#FFF0A8", "#2340A0", "#4B2E83"],
+      "materials": ["papier autocopiant blanc, rose, jaune", "encre carbone bleue", "tampon encreur violet"],
+      "viewport": "Le carnet ouvert : la souche à gauche, le feuillet carboné à droite, le cachet qui tombe à la signature.",
+      "risk": "C'est la piste la plus attendue (et ma première idée) : familière, donc moins distinctive."
+    },
+    {
+      "id": "challenger-yellow",
+      "label": "Bandes jaunes, une décision à la fois",
+      "verdict": "competitive",
+      "lineage": "signalétique jaune des grands aéroports",
+      "thesis": "Chaque écran ne montre que la décision suivante, sur une bande jaune, chiffres monumentaux.",
+      "palette": ["#FFC400", "#111111", "#FFFFFF"],
+      "materials": ["panneaux jaunes", "pictogrammes blancs sur noir"],
+      "viewport": "Une bande jaune « Prochain : choisir le client », le total TTC en chiffres géants.",
+      "case": "Très clair pour opérer d'une main, au soleil ; perd sur l'identification : l'artisan ne vit pas dans un aéroport.",
+      "risk": "Froid et institutionnel ; rien de son métier.",
+      "hero": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-terminal-yellow-wayfinding-hero.webp"
+    },
+    {
+      "id": "challenger-splitflap",
+      "label": "Tableau des départs",
+      "verdict": "declined",
+      "lineage": "tableau à palettes d'une gare",
+      "thesis": "Les devis comme des départs qui défilent.",
+      "palette": ["#111111", "#F5F5F5", "#F0A500"],
+      "materials": ["palettes noires", "lettres blanches"],
+      "viewport": "Le tableau des devis, rangées par date.",
+      "risk": "Spectaculaire mais étranger au chantier.",
+      "case": "Perd sur les deux axes.",
+      "kept": "Rangées classées par le temps, état sans casser la grille."
+    },
+    {
+      "id": "challenger-annual",
+      "label": "Planches d'annuel de design",
+      "verdict": "declined",
+      "lineage": "annuel de graphisme imprimé",
+      "thesis": "Le devis comme une planche imprimée signée d'un cachet.",
+      "palette": ["#F5F4F6", "#16181A", "#DCDDF3"],
+      "materials": ["papier non couché", "croix de repérage"],
+      "viewport": "Une planche presque blanche, un cachet pervenche.",
+      "risk": "Raffiné pour des designers, pas pour un artisan.",
+      "case": "Perd sur les deux axes.",
+      "kept": "Un seul accent pour prouver qu'un humain a signé."
+    },
+    {
+      "id": "challenger-laban",
+      "label": "Partition de danse",
+      "verdict": "declined",
+      "lineage": "notation Laban",
+      "thesis": "La durée d'un geste écrite par la longueur d'un bloc.",
+      "palette": ["#FFFFFF", "#111111", "#CCCCCC"],
+      "materials": ["papier à partition", "blocs hachurés"],
+      "viewport": "Une portée verticale.",
+      "risk": "Illisible pour le public.",
+      "case": "Perd sur les deux axes.",
+      "kept": "La longueur encode la quantité."
+    },
+    {
+      "id": "challenger-wall",
+      "label": "Mur de vignettes",
+      "verdict": "declined",
+      "lineage": "catalogue de plateforme de streaming",
+      "thesis": "Des rangées d'affiches qui s'agrandissent au survol.",
+      "palette": ["#141414", "#E50914", "#FFFFFF"],
+      "materials": ["affiches", "fond sombre"],
+      "viewport": "Des rangées horizontales de devis.",
+      "risk": "Loisir, pas travail.",
+      "case": "Perd sur les deux axes.",
+      "kept": "L'élément ouvert grandit, le reste recule."
+    },
+    {
+      "id": "challenger-rail",
+      "label": "Page à rail central",
+      "verdict": "declined",
+      "lineage": "édition savante à marges annotées",
+      "thesis": "Deux colonnes autour d'un rail de clés.",
+      "palette": ["#F1EBDD", "#1A1A1A", "#C8371D"],
+      "materials": ["filets au pixel", "petites capitales"],
+      "viewport": "Un bloc de texte dense en marge large.",
+      "risk": "Livresque.",
+      "case": "Perd sur les deux axes.",
+      "kept": "Les états sont des marques imprimées, sans arrondi."
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "label": "L'appli de facturation standard",
+    "thesis": "Ce que font les logiciels de devis : fond blanc, cartes, accent bleu.",
+    "palette": ["#FFFFFF", "#111827", "#2563EB"],
+    "materials": ["cartes arrondies", "icônes de ligne"],
+    "viewport": "Une liste de devis en cartes, un bouton bleu flottant.",
+    "risk": "Indiscernable de la concurrence, par construction."
+  },
+  "steer": true
+}
