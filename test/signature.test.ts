@@ -9,7 +9,7 @@ describe('assezDeTrait', () => {
     expect(assezDeTrait(Array.from({ length: 30 }, () => ({ x: 10, y: 10 })))).toBe(false);   // 30 points, zéro longueur
   });
   it('un trait trop court ou trop peu de points n\'en est pas une', () => {
-    expect(assezDeTrait(ligne(25, 1))).toBe(false);   // ~ 24 px de long
+    expect(assezDeTrait(Array.from({ length: 25 }, (_, i) => ({ x: 10 + i, y: 50 })))).toBe(false);   // 24 px, droit
     expect(assezDeTrait(ligne(10, 20))).toBe(false);  // long mais 10 points
   });
   it('un vrai paraphe en est une', () => {
