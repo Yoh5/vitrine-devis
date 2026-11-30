@@ -86,6 +86,7 @@ test('toucher une zone vide DANS une feuille ne la ferme pas ; toucher le fond l
   await feuille.evaluate((d) => Promise.all(d.getAnimations().map((a) => a.finished)));
   const r = (await feuille.boundingBox())!;
   await page.mouse.click(r.x + 4, r.y + r.height - 6);          // marge intérieure, en bas à gauche
+  await page.waitForTimeout(500);                               // plus long que l'animation de sortie (180 ms)
   await expect(feuille).toBeVisible();
   await page.mouse.click(r.x + r.width / 2, Math.max(2, r.y - 20)); // le fond, au-dessus de la feuille
   await expect(feuille).toHaveCount(0);
