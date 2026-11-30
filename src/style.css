@@ -178,6 +178,9 @@ button.rangee-lien:hover, a.rangee-lien:hover { background: #FAFAFC; }
   border-top: 1px solid rgb(0 0 0 / 0.06);
 }
 .barre-bas .bouton { max-width: 648px; margin: 0 auto; display: flex; }
+.badge-hebergeur .barre-bas { padding-bottom: calc(64px + var(--bas-sur)); }
+.badge-hebergeur .page { padding-bottom: calc(170px + var(--bas-sur)); }
+.badge-hebergeur .annonce { bottom: calc(150px + var(--bas-sur)); }
 .pied { margin-top: 48px; color: var(--gris); font-size: 13px; display: grid; justify-items: start; gap: 4px; }
 .pied p { margin: 0; max-width: 52ch; }
 .pied .bouton-texte { font-size: 15px; padding: 0; color: var(--gris); }

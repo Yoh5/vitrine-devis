@@ -92,3 +92,12 @@ test('toucher une zone vide DANS une feuille ne la ferme pas ; toucher le fond l
   await page.mouse.click(r.x + r.width / 2, Math.max(2, r.y - 20)); // le fond, au-dessus de la feuille
   await expect(feuille).toHaveCount(0);
 });
+
+test('badge de l\'hébergeur présent : la barre du bas remonte au-dessus de lui', async ({ page }) => {
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('script'); s.setAttribute('data-nf-variant', 'badge'); document.body.append(s);
+  }));
+  await page.goto('/');
+  const bas = await page.locator('.barre-bas').evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom));
+  expect(bas).toBeGreaterThanOrEqual(64);
+});

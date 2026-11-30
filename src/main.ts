@@ -27,4 +27,9 @@ await charger();
 rendre();
 void demanderPersistance();
 
+// l'hébergeur (Netlify) ajoute un badge en bas à droite : la barre du bas et les annonces remontent au-dessus de lui
+const badge = () => { if (document.querySelector('script[data-nf-variant], #nl-badge-frame')) document.documentElement.classList.add('badge-hebergeur'); };
+badge();
+window.addEventListener('load', badge);
+
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js');
