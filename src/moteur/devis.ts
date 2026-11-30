@@ -3,7 +3,7 @@
 export type Unite = 'm²' | 'ml' | 'u' | 'forfait' | 'h';
 export type Poste = { id: string; metier: string; libelle: string; unite: Unite; prix: number; fournitures: boolean };
 /** quantite en centièmes, prix en centimes */
-export type LigneDevis = { libelle: string; unite: Unite; quantite: number; prix: number };
+export type LigneDevis = { libelle: string; unite: Unite; quantite: number; prix: number; cotes?: [number, number] };
 /** tva null = artisan non assujetti à la TVA */
 export type Reglages = { tva: 20 | null; acompte: number; validiteJours: number };
 export type Totaux = { lignes: number[]; ht: number; tva: number; ttc: number; acompte: number };

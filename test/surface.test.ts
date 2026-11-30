@@ -9,6 +9,7 @@ describe('surface à partir des cotes (centièmes)', () => {
 
 describe('libellé avec ses cotes', () => {
   it('ajoute les dimensions au libellé du poste', () => {
-    expect(libelleCote('Pose de carrelage au sol', 450, 540)).toBe('Pose de carrelage au sol — 4,50 × 5,40 m');
+    // en centimètres entiers : un « 5,40 » serait lu comme un montant par un lecteur de factures (Pointage)
+    expect(libelleCote('Pose de carrelage au sol', 450, 540)).toBe('Pose de carrelage au sol — 450 × 540 cm');
   });
 });

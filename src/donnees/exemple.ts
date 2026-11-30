@@ -1,6 +1,7 @@
 /** Données de démonstration : artisan, clients et chantiers FICTIFS. Les dates sont relatives à aujourd'hui. */
 import type { Poste, LigneDevis } from '../moteur/devis';
 import type { Client, Devis } from '../moteur/suivi';
+import { libelleCote, surface } from '../moteur/surface';
 
 export type Artisan = {
   raison: string; telephone: string; adresse: string; ice: string; if: string; rc: string; patente: string;
@@ -62,6 +63,9 @@ export const CLIENTS: Client[] = [
 
 const L = (p: Poste, quantite: number): LigneDevis => ({ libelle: p.libelle, unite: p.unite, quantite, prix: p.prix });
 const poste = (id: string) => POSTES.find((p) => p.id === id)!;
+/** Une ligne en m² tracée par ses cotes (centièmes de m), comme dans l'appli. */
+const C = (p: Poste, longueur: number, largeur: number): LigneDevis =>
+  ({ libelle: libelleCote(p.libelle, longueur, largeur), unite: p.unite, quantite: surface(longueur, largeur), prix: p.prix, cotes: [longueur, largeur] });
 
 /** Les 5 devis d'exemple ; `numeros` vient du compteur (jamais réutilisé). */
 export function devisExemple(numeros: string[], maintenant = new Date()): Devis[] {
@@ -75,13 +79,13 @@ export function devisExemple(numeros: string[], maintenant = new Date()): Devis[
   const commun = { reglages, relances: [] as string[], signature: null, remplace: null };
   return [
     { ...commun, numero: numeros[0], cree: ilYa(4, 9), client: CLIENTS[0], etat: 'envoye', envoyeLe: ilYa(4),
-      lignes: [L(poste('car-3'), 650), L(poste('car-2'), 1850), L(poste('plo-2'), 100), L(poste('plo-3'), 100), L(poste('plo-1'), 100)] },
+      lignes: [C(poste('car-3'), 250, 260), C(poste('car-2'), 370, 500), L(poste('plo-2'), 100), L(poste('plo-3'), 100), L(poste('plo-1'), 100)] },
     { ...commun, numero: numeros[1], cree: ilYa(9, 9), client: CLIENTS[1], etat: 'envoye', envoyeLe: ilYa(9), relances: [ilYa(5, 11)],
       lignes: [L(poste('pei-6'), 100), L(poste('pei-3'), 8500), L(poste('pei-1'), 8500), L(poste('pei-2'), 6200)] },
     { ...commun, numero: numeros[2], cree: ilYa(12, 9), client: CLIENTS[2], etat: 'accepte', envoyeLe: ilYa(12),
       lignes: [L(poste('éle-4'), 100), L(poste('éle-5'), 4200), L(poste('éle-1'), 1200), L(poste('éle-3'), 600), L(poste('éle-7'), 100)] },
     { ...commun, numero: numeros[3], cree: ilYa(0, 8), client: CLIENTS[3], etat: 'brouillon', envoyeLe: null,
-      lignes: [L(poste('car-6'), 3240), L(poste('car-5'), 2400)] },
+      lignes: [C(poste('car-6'), 600, 540), L(poste('car-5'), 2400)] },
     { ...commun, numero: numeros[4], cree: ilYa(20, 9), client: CLIENTS[3], etat: 'refuse', envoyeLe: ilYa(20),
       lignes: [L(poste('pei-5'), 1400), L(poste('pei-6'), 100)] },
   ];

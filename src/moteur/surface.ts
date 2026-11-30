@@ -5,9 +5,11 @@ export function surface(longueur: number, largeur: number): number {
   return Math.round((longueur * largeur) / 100);
 }
 
-const m = (c: number) => (c / 100).toFixed(2).replace('.', ',');
-
-/** « Pose de carrelage au sol — 4,50 × 5,40 m » : les cotes restent lisibles sur le PDF. */
+/**
+ * « Pose de carrelage au sol — 450 × 540 cm » : les cotes restent lisibles sur le PDF, en centimètres ENTIERS.
+ * Écrites « 4,50 × 5,40 m », un lecteur de factures (Pointage) prendrait « 5,40 » pour un montant, et la fin d'un
+ * libellé coupé deviendrait une ligne fantôme (trouvé par test le 30/11).
+ */
 export function libelleCote(libelle: string, longueur: number, largeur: number): string {
-  return `${libelle} — ${m(longueur)} × ${m(largeur)} m`;
+  return `${libelle} — ${longueur} × ${largeur} cm`;
 }

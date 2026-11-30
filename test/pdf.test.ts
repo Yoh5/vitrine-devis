@@ -10,6 +10,7 @@ import { devisPdf } from '../src/pdf/devis-pdf';
 import { totaux, type LigneDevis, type Unite } from '../src/moteur/devis';
 import { ARTISAN, CLIENTS, devisExemple } from '../src/donnees/exemple';
 import { signer, type Devis } from '../src/moteur/suivi';
+import { libelleCote, surface } from '../src/moteur/surface';
 
 // un vrai PNG 1×1 (noir) pour la signature
 const PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
@@ -66,6 +67,20 @@ describe('relecture par Pointage', () => {
       expect(L.statut).toBe('verifiee');
     }
     expect(L.lignes.length).toBe(dv.lignes.length);
+  });
+});
+
+describe('libellés cotés (calepinage)', () => {
+  it('des libellés avec leurs cotes, même coupés sur deux lignes, ne créent pas de ligne fantôme', async () => {
+    const lignes: LigneDevis[] = [
+      { libelle: libelleCote('Fourniture et pose de carrelage grès cérame rectifié 60×60 avec plinthes assorties', 600, 540), unite: 'm²', quantite: surface(600, 540), prix: 28000, cotes: [600, 540] },
+      { libelle: libelleCote('Pose de faïence murale', 370, 500), unite: 'm²', quantite: surface(370, 500), prix: 14000, cotes: [370, 500] },
+    ];
+    const d: Devis = { ...exemples[3], lignes };
+    const { lecture: L } = await relire(d);
+    expect(L.lignes.length).toBe(2);
+    expect(L.alertes).toEqual([]);
+    expect(L.ttc).toBe(totaux(lignes, d.reglages).ttc);
   });
 });
 
