@@ -30,6 +30,10 @@ describe('enLettres', () => {
     expect(enLettres(8000000)).toBe('quatre-vingt mille dirhams');
     expect(enLettres(250000000)).toBe('deux millions cinq cent mille dirhams');
     expect(enLettres(80)).toBe('zéro dirham et quatre-vingts centimes');
+    // « et » pour 21, 31, 41, 51, 61 (manquait : survivante de la campagne de mutations du 30/11)
+    expect(enLettres(2100)).toBe('vingt et un dirhams');
+    expect(enLettres(6100)).toBe('soixante et un dirhams');
+    expect(enLettres(4100000)).toBe('quarante et un mille dirhams');
   });
 });
 
