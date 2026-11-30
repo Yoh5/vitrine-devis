@@ -169,6 +169,8 @@ button.rangee-lien:hover, a.rangee-lien:hover { background: #FAFAFC; }
 .bouton-danger-texte { color: var(--alerte); }
 .picto { flex: none; }
 .actions { display: grid; gap: 12px; }
+.duo-texte { justify-items: center; }
+.duo-texte .bouton-texte { white-space: nowrap; font-size: 16px; }
 
 .barre-bas {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 12px var(--marge) calc(12px + var(--bas-sur));

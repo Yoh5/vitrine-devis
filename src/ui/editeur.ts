@@ -88,20 +88,29 @@ export function vueEditeur(numero: string): HTMLElement {
       ),
     ),
 
-    // ------------------------------------------------ actions
-    h('section', { class: 'section actions', 'aria-label': 'Actions' },
-      !pret && !verrou && h('p', { class: 'aide' }, !d.client.nom.trim() ? 'Choisissez le client pour pouvoir envoyer ou faire signer.' : 'Ajoutez au moins un poste.'),
-      niveau && h('button', { class: 'bouton bouton-sombre', type: 'button', onclick: () => relancer(d, niveau) }, picto('whatsapp'), niveau === 'J7' ? 'Relancer une 2e fois' : 'Relancer par WhatsApp'),
-      h('button', { class: 'bouton bouton-ruban', type: 'button', disabled: !pret, onclick: () => envoyer(d) }, picto('whatsapp'), d.envoyeLe ? 'Renvoyer par WhatsApp' : 'Envoyer par WhatsApp'),
-      !d.signature && d.etat !== 'refuse' && h('button', { class: 'bouton bouton-contour', type: 'button', disabled: !pret, onclick: () => feuilleSignature(d) }, picto('signer'), 'Faire signer « bon pour accord »'),
-      h('button', { class: 'bouton-texte bouton-large', type: 'button', disabled: valides.length === 0, onclick: () => apercu(d) }, picto('pdf'), 'Voir le PDF'),
-      d.etat === 'envoye' && h('div', { class: 'duo' },
-        h('button', { class: 'bouton-texte', type: 'button', onclick: () => enregistrer({ ...d, etat: 'accepte' }).then(() => annoncer('Marqué accepté.')) }, 'Accepté au téléphone'),
-        h('button', { class: 'bouton-texte', type: 'button', onclick: () => enregistrer({ ...d, etat: 'refuse' }).then(() => annoncer('Marqué refusé.')) }, 'Refusé'),
-      ),
-      verrou && h('button', { class: 'bouton-texte bouton-large', type: 'button', onclick: () => versionSuivante(d) }, picto('crayon'), 'Modifier (crée une nouvelle version)'),
-    ),
+    // ------------------------------------------------ actions : le jaune désigne la SEULE prochaine étape
+    h('section', { class: 'section actions', 'aria-label': 'Actions' }, ...actions(d, pret, verrou, niveau, valides.length > 0)),
   );
+}
+
+function actions(d: Devis, pret: boolean, verrou: boolean, niveau: 'J3' | 'J7' | null, aDesLignes: boolean): (Node | false)[] {
+  type Action = { cle: string; libelle: string; icone: Parameters<typeof picto>[0]; faire: () => void; actif: boolean };
+  const possibles: Action[] = [];
+  if (niveau) possibles.push({ cle: 'relancer', libelle: niveau === 'J7' ? 'Relancer une 2e fois' : 'Relancer par WhatsApp', icone: 'whatsapp', faire: () => relancer(d, niveau), actif: true });
+  if (!d.envoyeLe) possibles.push({ cle: 'envoyer', libelle: 'Envoyer par WhatsApp', icone: 'whatsapp', faire: () => envoyer(d), actif: pret });
+  if (!d.signature && d.etat !== 'refuse') possibles.push({ cle: 'signer', libelle: 'Faire signer « bon pour accord »', icone: 'signer', faire: () => feuilleSignature(d), actif: pret });
+  if (d.envoyeLe) possibles.push({ cle: 'renvoyer', libelle: 'Renvoyer le PDF par WhatsApp', icone: 'whatsapp', faire: () => envoyer(d), actif: pret });
+  const [premiere, ...autres] = possibles;
+  return [
+    !pret && !verrou && h('p', { class: 'aide' }, !d.client.nom.trim() ? 'Choisissez le client pour pouvoir envoyer ou faire signer.' : 'Ajoutez au moins un poste.'),
+    !!premiere && h('button', { class: 'bouton bouton-ruban', type: 'button', disabled: !premiere.actif, onclick: premiere.faire }, picto(premiere.icone), premiere.libelle),
+    ...autres.map((x) => h('button', { class: 'bouton bouton-contour', type: 'button', disabled: !x.actif, onclick: x.faire }, picto(x.icone), x.libelle)),
+    h('button', { class: 'bouton-texte bouton-large', type: 'button', disabled: !aDesLignes, onclick: () => apercu(d) }, picto('pdf'), 'Voir le PDF'),
+    d.etat === 'envoye' && h('div', { class: 'duo duo-texte' },
+      h('button', { class: 'bouton-texte', type: 'button', onclick: () => enregistrer({ ...d, etat: 'accepte' }).then(() => annoncer('Marqué accepté.')) }, 'Marquer accepté'),
+      h('button', { class: 'bouton-texte', type: 'button', onclick: () => enregistrer({ ...d, etat: 'refuse' }).then(() => annoncer('Marqué refusé.')) }, 'Marquer refusé')),
+    verrou && h('button', { class: 'bouton-texte bouton-large', type: 'button', onclick: () => versionSuivante(d) }, picto('crayon'), 'Modifier (crée une nouvelle version)'),
+  ];
 }
 
 function rangeeLigne(d: Devis, l: LigneDevis, i: number, montant: number, ht: number, verrou: boolean): HTMLElement {
