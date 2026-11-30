@@ -1,0 +1,133 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-11-30T00:15:46+00:00",
+ "title": "Design System: Souche",
+ "extensions": {
+  "colorMeta": {
+   "ruban": {
+    "role": "primary",
+    "displayName": "Jaune ruban",
+    "canonical": "#FFCC00",
+    "tonalRamp": [
+     "#FFF8D6",
+     "#FFE680",
+     "#FFCC00",
+     "#F0B800"
+    ]
+   },
+   "cachet": {
+    "role": "secondary",
+    "displayName": "Violet cachet",
+    "canonical": "#5B3C9E"
+   },
+   "encre": {
+    "role": "neutral",
+    "displayName": "Encre",
+    "canonical": "#1D1D1F"
+   },
+   "gris": {
+    "role": "neutral",
+    "displayName": "Gris de cote",
+    "canonical": "#6E6E73"
+   },
+   "fond": {
+    "role": "neutral",
+    "displayName": "Sol",
+    "canonical": "#F5F5F7"
+   },
+   "feuille": {
+    "role": "neutral",
+    "displayName": "Feuille",
+    "canonical": "#FFFFFF"
+   }
+  },
+  "typographyMeta": {
+   "display": {
+    "displayName": "Display",
+    "purpose": "Titres de page."
+   },
+   "headline": {
+    "displayName": "Headline",
+    "purpose": "Sections, surface dessinée, total TTC (28 px)."
+   }
+  },
+  "shadows": [
+   {
+    "name": "segment-actif",
+    "value": "0 1px 3px rgb(0 0 0 / 0.12)",
+    "purpose": "Segment choisi du sélecteur de TVA."
+   },
+   {
+    "name": "champ-focus",
+    "value": "0 0 0 3px rgb(29 29 31 / 0.12)",
+    "purpose": "Champ en cours de saisie."
+   }
+  ],
+  "motion": [
+   {
+    "name": "monte",
+    "value": "0.32s cubic-bezier(.2,.9,.25,1)",
+    "purpose": "Arrivée d'une feuille modale."
+   },
+   {
+    "name": "tombe",
+    "value": "0.42s cubic-bezier(.2,.9,.25,1)",
+    "purpose": "Le cachet « Accepté » tombe une fois à la signature."
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "large",
+    "value": "720px"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "Bouton principal",
+   "kind": "button",
+   "refersTo": "button-primary",
+   "description": "La seule prochaine étape de l'écran.",
+   "html": "<button class=\"ds-ruban\">Envoyer par WhatsApp</button>",
+   "css": ".ds-ruban{background:#FFCC00;color:#1D1D1F;border:0;border-radius:980px;min-height:54px;padding:0 22px;font:600 17px 'Public Sans',system-ui,sans-serif}.ds-ruban:hover{background:#F0B800}"
+  },
+  {
+   "name": "Calepinage",
+   "kind": "custom",
+   "description": "Pièce à l'échelle avec ses cotes et sa surface.",
+   "html": "<svg viewBox=\"0 0 300 200\" width=\"300\"><rect x=\"34\" y=\"34\" width=\"150\" height=\"132\" fill=\"#FFF8D6\" stroke=\"#1D1D1F\" stroke-width=\"1.5\"/><line x1=\"34\" y1=\"20\" x2=\"184\" y2=\"20\" stroke=\"#6E6E73\"/><text x=\"109\" y=\"13\" text-anchor=\"middle\" font-size=\"13\" fill=\"#6E6E73\">4,50 m</text><text x=\"109\" y=\"106\" text-anchor=\"middle\" font-size=\"22\" font-weight=\"700\">24,30 m²</text></svg>",
+   "css": ""
+  }
+ ],
+ "narrative": {
+  "northStar": "La fiche technique du chantier",
+  "overview": "Les quantités se dessinent à l'échelle avec leurs cotes ; tout le reste se tait : sol gris clair, feuilles blanches, grande typographie, un seul accent jaune pour la prochaine étape, le violet réservé au devis signé.",
+  "keyCharacteristics": [
+   "Quantités dessinées à l'échelle",
+   "Une seule action jaune par écran",
+   "États en marques dessinées",
+   "Feuilles plates sur sol gris"
+  ],
+  "rules": [
+   {
+    "name": "La règle du seul jaune",
+    "body": "Un seul bouton jaune par écran : la prochaine étape.",
+    "section": "colors"
+   },
+   {
+    "name": "La règle du cachet",
+    "body": "Le violet n'apparaît que sur un devis signé.",
+    "section": "colors"
+   }
+  ],
+  "dos": [
+   "Dessiner les m² à l'échelle quand les cotes sont connues",
+   "Écrire les cotes d'un libellé en cm entiers"
+  ],
+  "donts": [
+   "Violet hors du devis signé",
+   "État signalé par la couleur seule",
+   "Ombres portées sur les feuilles"
+  ]
+ }
+}

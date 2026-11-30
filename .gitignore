@@ -5,3 +5,8 @@ dist/
 .impeccable/tmp/
 test-results/
 playwright-report/
+
+.impeccable/review/
+.impeccable/serve.log
+.impeccable/answer.log
+.playwright-mcp/
