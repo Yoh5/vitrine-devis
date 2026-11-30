@@ -4,7 +4,7 @@ import { confirmer } from './feuille';
 import { etat, aller, rafraichir, dh, ilYa, dateCourte } from './etat';
 import { totaux } from '../moteur/devis';
 import { aRelancer, etatAffiche, joursEntre, type Devis, type Etat as EtatDevis } from '../moteur/suivi';
-import { lienWa, messageRelance, telephoneWa } from '../envoi/whatsapp';
+import { lienWa, messageRelance, ouvrirFenetre, telephoneWa } from '../envoi/whatsapp';
 import { marque, LIBELLE_ETAT } from './marques';
 
 export function vueAccueil(): HTMLElement {
@@ -18,7 +18,9 @@ export function vueAccueil(): HTMLElement {
   const totalAttente = enAttente.reduce((t, d) => t + totaux(d.lignes, d.reglages).ttc, 0);
 
   const relancer = async (d: Devis, niveau: 'J3' | 'J7') => {
-    window.open(lienWa(telephoneWa(d.client.telephone), messageRelance(d, artisan, niveau)), '_blank', 'noopener');
+    if (!ouvrirFenetre(lienWa(telephoneWa(d.client.telephone), messageRelance(d, artisan, niveau)))) {
+      annoncer('WhatsApp n’a pas pu s’ouvrir : la relance n’est pas comptée.'); return;
+    }
     await etat.base.enregistrerDevis({ ...d, relances: [...d.relances, new Date().toISOString()] });
     annoncer(`Relance ouverte dans WhatsApp pour ${d.client.nom}.`);
     await rafraichir();

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('installée puis hors connexion : tout fonctionne, et aucune requête ne quitte le site', async ({ page, context, baseURL }) => {
   const ailleurs: string[] = [];
   page.on('request', (r) => { if (!r.url().startsWith(baseURL!) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) ailleurs.push(r.url()); });
-  await page.addInitScript(() => { window.open = (() => null) as typeof window.open; });
+  await page.addInitScript(() => { window.open = (() => ({}) as Window) as typeof window.open; });
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Devis', level: 1 })).toBeVisible();

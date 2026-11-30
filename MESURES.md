@@ -1,6 +1,6 @@
 # Mesures — Souche (30/11/2026)
 
-Tout se relance : `npm test` (moteur, 2 088 tests), `npx playwright test` (5 parcours dans Edge), `node outils/muter.mjs` (mutations).
+Tout se relance : `npm test` (moteur, 2 096 tests), `npx playwright test` (5 parcours dans Edge), `node outils/muter.mjs` (mutations).
 
 ## 1. Le calcul est vérifié par un second moteur, écrit séparément
 
@@ -26,13 +26,32 @@ de Pointage ne sait pas lire).
 - **Orthographe** : la campagne de mutations a montré qu'écrire « vingt-un » ne faisait échouer aucun test (et Pointage
   l'aurait relu sans broncher). Test ajouté.
 
-## 3. Mutations : 16 / 16 tuées
+## 3. Mutations : 20 / 20 tuées
 
 Chaque défaut est injecté seul ; la suite de tests doit échouer. Détail : `outils/mutations.md`.
 Couverts : TVA ligne par ligne, arrondi tronqué, acompte sur le HT, ligne vide comptée, « quatre-vingt » sans s,
 « vingt-un », numéro réutilisé, numéro sur 3 chiffres, relance à J+2, re-signature, téléphone sans indicatif, surface
 tronquée, cotes en mètres décimaux, ligne de TVA mal étiquetée, lettres du HT au lieu du TTC, tapotement pris pour signature.
-Première campagne : 15/16 (survivante « vingt-un », test ajouté, puis 16/16).
+Plus, après la relecture indépendante : devis envoyé encore modifiable, ligne à montant nul acceptée, seconde relance
+sans attente, lignes nulles imprimées. Première campagne : 15/16 (survivante « vingt-un », test ajouté, puis 16/16) ;
+20/20 après la relecture.
+
+## 3 bis. Relecture indépendante (30/11) : ce qu'elle a trouvé, ce qui est corrigé
+
+Un relecteur neuf a lu tout le code : 0 critique, 4 importants, 13 mineurs. Corrigés, chacun avec un test vu rouge
+puis vert (`test/revue.test.ts`) :
+- une quantité donnant un montant nul (0,05 × 0,05 m) entrait dans le devis et le PDF : refusée, jamais imprimée ;
+- un devis envoyé ou accepté se modifiait sous son propre numéro : verrouillé, la modification crée une nouvelle version ;
+- les données pouvaient être effacées par le navigateur (numéros réutilisés ensuite) : persistance demandée ;
+- un envoi bloqué par le navigateur était compté comme envoyé : il ne l'est plus, et le PDF est fabriqué avant le
+  toucher (le partage s'ouvre sans attente) ;
+- relevés de « mineur » à « gênant » : relance réaffichée le lendemain d'une relance tardive (corrigé : 4 jours
+  d'écart) ; nom d'entreprise long ou mot très long chevauchant « DEVIS » ou la colonne Qté (corrigé : coupure) ;
+  écran entier relu par les lecteurs d'écran à chaque enregistrement (corrigé).
+Restent notés, non corrigés : comptage des jours en UTC (décalage d'une heure la nuit), montants ≥ 1 milliard de DH
+mal écrits en lettres, double ouverture au premier lancement, fuite de petites adresses d'images, double toucher qui crée
+un brouillon vide, validations des réglages, devis expiré encore signable, numéro de téléphone illisible non signalé,
+cache du service worker indexé sur les noms de fichiers.
 
 ## 4. Parcours dans un vrai navigateur (Edge, 390 × 844)
 
@@ -53,6 +72,7 @@ violet cachet 8,1:1 · rouge d'erreur 6,6:1.
 
 - Partage natif (Web Share avec fichier) testé par simulation ; le vrai partage sur un téléphone Android/iPhone reste à
   essayer à la main.
+- Données dans le navigateur : persistance demandée, pas d'export ; un navigateur peut encore les effacer.
 - Un nom de client en écriture arabe s'imprime « ? » dans le PDF (police standard WinAnsi) : pas de police Unicode embarquée en v1.
 - Pas de synchronisation entre appareils, relance non automatique, signature qui n'est pas une signature électronique
   légale (loi 43-20) : choix de conception, écrits dans l'appli et le PDF.

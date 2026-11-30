@@ -19,6 +19,10 @@ const M = [
   ['cotes du libellé en mètres décimaux', 'src/moteur/surface.ts', 'return `${libelle} — ${longueur} × ${largeur} cm`;', "return `${libelle} — ${(longueur / 100).toFixed(2).replace('.', ',')} × ${(largeur / 100).toFixed(2).replace('.', ',')} m`;"],
   ['PDF : ligne de TVA mal étiquetée', 'src/pdf/devis-pdf.ts', 'total(`TVA ${d.reglages.tva} %`, t.tva);', 'total(`Taxe ${d.reglages.tva} %`, t.tva);'],
   ['PDF : montant en lettres du HT au lieu du TTC', 'src/pdf/devis-pdf.ts', 'somme de : ${enLettres(t.ttc)}.', 'somme de : ${enLettres(t.ht)}.'],
+  ['un devis envoyé reste modifiable', 'src/moteur/suivi.ts', "return d.etat === 'brouillon' && d.signature === null;", 'return d.signature === null;'],
+  ['une ligne à montant nul est acceptée', 'src/moteur/devis.ts', 'return quantite > 0 && Math.round((quantite * prix) / 100) > 0;', 'return quantite >= 0;'],
+  ['seconde relance sans attendre 4 jours', 'src/moteur/suivi.ts', 'depuis >= RELANCE_J7 - RELANCE_J3', 'depuis >= 0'],
+  ['le PDF imprime les lignes nulles', 'src/pdf/devis-pdf.ts', 'lignes: lignesValides(dSource.lignes)', 'lignes: dSource.lignes'],
   ['un tapotement vaut signature', 'src/ui/signature.ts', 'export const LONGUEUR_MIN = 40;', 'export const LONGUEUR_MIN = 0;'],
 ];
 

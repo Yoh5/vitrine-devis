@@ -1,5 +1,6 @@
 import './style.css';
 import { charger, surRendu } from './ui/etat';
+import { demanderPersistance } from './donnees/base';
 import { vueAccueil } from './ui/accueil';
 import { vueEditeur } from './ui/editeur';
 import { vueGrille } from './ui/grille';
@@ -24,5 +25,6 @@ surRendu(rendre);
 window.addEventListener('hashchange', rendre);
 await charger();
 rendre();
+void demanderPersistance();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js');

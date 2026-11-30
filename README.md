@@ -15,20 +15,20 @@ peintres, électriciens. Le devis se fait **sur le téléphone, chez le client**
 ## Pour qui, et ce que ça empêche
 
 Pour l'artisan qui rédige ses devis le soir et oublie de relancer. L'outil empêche : un total faux (HT + TVA ≠ TTC,
-lettres ≠ chiffres), un numéro de devis réutilisé, un devis signé modifié après coup (le modifier crée une nouvelle
+lettres ≠ chiffres), un numéro de devis réutilisé, un devis envoyé, accepté ou signé modifié après coup (le modifier crée une nouvelle
 version), un client oublié (liste « à relancer »).
 
 ## Résultats (détail et commandes dans [MESURES.md](MESURES.md))
 
 - **27 devis relus par un second moteur écrit séparément** (celui de Pointage, qui contrôle des factures reçues) :
   **0 alerte** ; 2 012 montants en lettres relus à l'identique.
-- **16 / 16 mutations tuées** : chaque erreur de calcul injectée volontairement fait échouer les tests.
+- **20 / 20 mutations tuées** : chaque erreur de calcul injectée volontairement fait échouer les tests.
 - **13 gestes** du lancement au devis signé et envoyé (parcours testé dans Edge) ; **0 requête** hors du site,
   y compris hors connexion.
 
 ## Limites
 
-Pas de synchronisation entre appareils ; la relance n'est pas envoyée toute seule (c'est l'artisan qui appuie) ; un nom
+Pas de synchronisation entre appareils ni d'export ; les données vivent dans le navigateur (persistance demandée, mais un navigateur peut encore les effacer) ; la relance n'est pas envoyée toute seule (c'est l'artisan qui appuie) ; un nom
 en écriture arabe s'imprime « ? » dans le PDF ; le partage natif a été testé par simulation, à essayer sur un vrai
 téléphone.
 
@@ -37,7 +37,7 @@ téléphone.
 ```bash
 npm install
 npm run dev            # http://localhost:5173
-npm test               # moteur : 2 088 tests (relecture par Pointage comprise : ../factures doit être présent)
+npm test               # moteur : 2 096 tests (relecture par Pointage comprise : ../factures doit être présent)
 npx playwright test    # 5 parcours dans Edge (déjà installé, aucun navigateur téléchargé)
 node outils/muter.mjs  # mutations
 ```

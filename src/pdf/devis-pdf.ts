@@ -5,7 +5,7 @@
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { enLettres, formatDh } from '../moteur/argent';
-import { totaux } from '../moteur/devis';
+import { lignesValides, totaux } from '../moteur/devis';
 import type { Devis } from '../moteur/suivi';
 import type { Artisan } from '../donnees/exemple';
 
@@ -27,7 +27,9 @@ const quantite = (q: number) => (q % 100 === 0 ? String(q / 100) : (q / 100).toF
 const date = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'Africa/Casablanca' });
 const heure = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit' });
 
-export async function devisPdf(d: Devis, a: Artisan): Promise<Uint8Array> {
+export async function devisPdf(dSource: Devis, a: Artisan): Promise<Uint8Array> {
+  // une ligne sans libellé ou à montant nul n'est jamais imprimée
+  const d: Devis = { ...dSource, lignes: lignesValides(dSource.lignes) };
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Devis ${d.numero}`);
   pdf.setCreator('Souche (démonstration)');
@@ -55,7 +57,18 @@ export async function devisPdf(d: Devis, a: Artisan): Promise<Uint8Array> {
   const couper = (t: string, largeur: number, taille = 9, police = f): string[] => {
     const lignes: string[] = [];
     let cour = '';
-    for (const mot of propre(t, police).split(/\s+/).filter(Boolean)) {
+    // un mot plus large que la colonne (référence sans espace) est coupé lettre par lettre
+    const mots = propre(t, police).split(/\s+/).filter(Boolean).flatMap((mot) => {
+      if (police.widthOfTextAtSize(mot, taille) <= largeur) return [mot];
+      const bouts: string[] = [];
+      let b = '';
+      for (const ch of mot) {
+        if (b && police.widthOfTextAtSize(b + ch, taille) > largeur) { bouts.push(b); b = ''; }
+        b += ch;
+      }
+      return b ? [...bouts, b] : bouts;
+    });
+    for (const mot of mots) {
       const essai = cour ? cour + ' ' + mot : mot;
       if (police.widthOfTextAtSize(essai, taille) <= largeur || !cour) cour = essai;
       else { lignes.push(cour); cour = mot; }
@@ -65,21 +78,23 @@ export async function devisPdf(d: Devis, a: Artisan): Promise<Uint8Array> {
   };
 
   // ------------------------------------------------ en-tête : l'artisan à gauche, le devis à droite
+  // l'artisan à gauche, dans SA colonne (jamais sur « DEVIS », le numéro ou la date) ; le devis à droite
   nouvellePage();
-  ecrire(a.raison, M, y - 4, 15, g);
-  aDroite('DEVIS', DROITE, y - 6, 22, g);
-  y -= 24;
-  ecrire(a.adresse, M, y);
-  aDroite(`N° ${d.numero}`, DROITE, y - 6, 10, g);
-  y -= 12;
-  ecrire(`Tél. ${a.telephone}`, M, y);
-  y -= 12;
-  aDroite(`Date : ${date(d.cree)}`, DROITE, y + 0, 9);
-  ecrire(`ICE : ${a.ice}`, M, y);
-  ecrire(`IF : ${a.if}   RC : ${a.rc}   Patente : ${a.patente}`, M + 112, y);
-  y -= 12;
-  aDroite(`Validité : ${d.reglages.validiteJours} jours`, DROITE, y);
-  if (d.remplace) { y -= 12; aDroite(`Remplace le devis ${d.remplace}`, DROITE, y, 8); }
+  const LARGEUR_ARTISAN = 300;
+  const haut = y;
+  aDroite('DEVIS', DROITE, haut - 6, 22, g);
+  aDroite(`N° ${d.numero}`, DROITE, haut - 30, 10, g);
+  aDroite(`Date : ${date(d.cree)}`, DROITE, haut - 48, 9);
+  aDroite(`Validité : ${d.reglages.validiteJours} jours`, DROITE, haut - 60, 9);
+  if (d.remplace) aDroite(`Remplace le devis ${d.remplace}`, DROITE, haut - 72, 8);
+  y = haut - 4;
+  couper(a.raison, LARGEUR_ARTISAN, 15, g).forEach((l, i) => { if (i) y -= 17; ecrire(l, M, y, 15, g); });
+  y -= 20;
+  for (const t of [a.adresse, `Tél. ${a.telephone}`]) for (const l of couper(t, LARGEUR_ARTISAN)) { ecrire(l, M, y); y -= 12; }
+  ecrire(`ICE : ${a.ice}`, M, y);   // seul en tête de ligne : Pointage le relit comme ICE de l'artisan (RC/IF sur la ligne)
+  const reste = couper(`IF : ${a.if}   RC : ${a.rc}   Patente : ${a.patente}`, LARGEUR_ARTISAN - 112);
+  reste.forEach((l, i) => { ecrire(l, M + 112, y); if (i < reste.length - 1) y -= 12; });
+  y = Math.min(y, haut - 72);
 
   // ------------------------------------------------ client (étiqueté, seul sur sa ligne : Pointage le reconnaît)
   y -= 34;

@@ -48,7 +48,8 @@ export function lienWa(tel: string | null, texte: string): string {
 type Dependances = {
   navigateur?: Pick<Navigator, 'canShare' | 'share'>;
   telecharger?: (pdf: Uint8Array, nom: string) => void;
-  ouvrir?: (url: string) => void;
+  /** false = la fenêtre n'a pas pu s'ouvrir (bloquée) */
+  ouvrir?: (url: string) => boolean | void;
 };
 
 function telechargerParDefaut(pdf: Uint8Array, nom: string) {
@@ -58,9 +59,16 @@ function telechargerParDefaut(pdf: Uint8Array, nom: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** Ouvre un onglet ; false s'il a été bloqué (« noopener » renverrait toujours null : on coupe l'opener à la main). */
+export function ouvrirFenetre(url: string): boolean {
+  const w = window.open(url, '_blank');
+  if (w) w.opener = null;
+  return !!w;
+}
+
 export async function partager(
   pdf: Uint8Array, nom: string, texte: string, tel: string | null, dep: Dependances = {},
-): Promise<'partage' | 'repli' | 'annule'> {
+): Promise<'partage' | 'repli' | 'annule' | 'bloque'> {
   const nav = dep.navigateur ?? (typeof navigator !== 'undefined' ? navigator : undefined);
   const fichier = new File([pdf as BlobPart], nom, { type: 'application/pdf' });
   if (nav?.canShare?.({ files: [fichier] })) {
@@ -73,6 +81,6 @@ export async function partager(
     }
   }
   (dep.telecharger ?? telechargerParDefaut)(pdf, nom);
-  (dep.ouvrir ?? ((u) => window.open(u, '_blank', 'noopener')))(lienWa(tel, texte));
-  return 'repli';
+  const ouvert = (dep.ouvrir ?? ouvrirFenetre)(lienWa(tel, texte));
+  return ouvert === false ? 'bloque' : 'repli';
 }

@@ -5,7 +5,7 @@ async function preparer(page: Page) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
     (window as unknown as { ouvertes: string[] }).ouvertes = [];
-    window.open = ((url: string) => { (window as unknown as { ouvertes: string[] }).ouvertes.push(String(url)); return null; }) as typeof window.open;
+    window.open = ((url: string) => { (window as unknown as { ouvertes: string[] }).ouvertes.push(String(url)); return {} as Window; }) as typeof window.open;
   });
 }
 const ouvertes = (page: Page) => page.evaluate(() => (window as unknown as { ouvertes: string[] }).ouvertes);
@@ -17,6 +17,7 @@ test('du lancement au devis signé et envoyé, en moins de 15 gestes', async ({ 
   const geste = async (p: Promise<unknown>) => { gestes++; await p; };
 
   await expect(page.getByRole('heading', { name: /À relancer/ })).toBeVisible();
+  await expect(page.locator('main')).not.toHaveAttribute('aria-live');   // sinon tout l'écran est relu à chaque enregistrement
   await geste(page.getByRole('button', { name: 'Nouveau devis' }).click());
   const numero = (await page.locator('.titre-devis').textContent())!.trim();
   expect(numero).toMatch(/^DV-\d{4}-0006$/);

@@ -15,6 +15,10 @@
 | cotes du libellé en mètres décimaux | `src/moteur/surface.ts` | tuée |
 | PDF : ligne de TVA mal étiquetée | `src/pdf/devis-pdf.ts` | tuée |
 | PDF : montant en lettres du HT au lieu du TTC | `src/pdf/devis-pdf.ts` | tuée |
+| un devis envoyé reste modifiable | `src/moteur/suivi.ts` | tuée |
+| une ligne à montant nul est acceptée | `src/moteur/devis.ts` | tuée |
+| seconde relance sans attendre 4 jours | `src/moteur/suivi.ts` | tuée |
+| le PDF imprime les lignes nulles | `src/pdf/devis-pdf.ts` | tuée |
 | un tapotement vaut signature | `src/ui/signature.ts` | tuée |
 
-**16/16 tuées.**
+**20/20 tuées.**

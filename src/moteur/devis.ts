@@ -10,6 +10,11 @@ export type Totaux = { lignes: number[]; ht: number; tva: number; ttc: number; a
 
 const montant = (l: LigneDevis) => Math.round((l.quantite * l.prix) / 100);
 
+/** Une quantité n'entre dans le devis que si elle ET son montant sont positifs (0,05 × 0,05 m donne 0 m²). */
+export function quantiteRetenue(quantite: number, prix: number): boolean {
+  return quantite > 0 && Math.round((quantite * prix) / 100) > 0;
+}
+
 export function lignesValides(lignes: LigneDevis[]): LigneDevis[] {
   return lignes.filter((l) => l.libelle.trim() !== '' && montant(l) > 0);
 }

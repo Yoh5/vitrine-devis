@@ -42,6 +42,16 @@ function ouvrirBrut(): Promise<IDBDatabase> {
   return req(r);
 }
 
+/**
+ * Demande au navigateur de ne pas effacer les données (Safari les efface sinon après ~7 jours sans visite, Android
+ * sous pression de stockage : devis perdus et numéros qui recommencent à 0001).
+ */
+export async function demanderPersistance(nav: Pick<Navigator, 'storage'> = navigator): Promise<boolean> {
+  if (!nav.storage?.persist) return false;
+  if (await nav.storage.persisted?.()) return true;
+  return nav.storage.persist();
+}
+
 export async function ouvrir(): Promise<Base> {
   const db = await ouvrirBrut();
 

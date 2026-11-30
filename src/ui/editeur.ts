@@ -5,12 +5,12 @@ import { dessinLongueur, dessinSurface } from './calepinage';
 import { marque, LIBELLE_ETAT } from './marques';
 import { zoneSignature } from './signature';
 import { etat, aller, rafraichir, dh, qte, date } from './etat';
-import { lignesValides, totaux, type LigneDevis, type Poste } from '../moteur/devis';
+import { lignesValides, quantiteRetenue, totaux, type LigneDevis, type Poste } from '../moteur/devis';
 import { lireQuantite } from '../moteur/argent';
 import { libelleCote, surface } from '../moteur/surface';
-import { aRelancer, etatAffiche, nouvelleVersion, signer, type Client, type Devis } from '../moteur/suivi';
+import { aRelancer, etatAffiche, modifiable, nouvelleVersion, signer, type Client, type Devis } from '../moteur/suivi';
 import { devisPdf, MENTION_SIGNATURE } from '../pdf/devis-pdf';
-import { lienWa, messageEnvoi, messageRelance, partager, telephoneWa } from '../envoi/whatsapp';
+import { lienWa, messageEnvoi, messageRelance, ouvrirFenetre, partager, telephoneWa } from '../envoi/whatsapp';
 
 const UNITE_LONGUE: Record<string, string> = { 'm²': 'm²', ml: 'm', u: 'unité(s)', forfait: 'forfait', h: 'heure(s)' };
 
@@ -23,7 +23,8 @@ export function vueEditeur(numero: string): HTMLElement {
   const d = etat.devis.find((x) => x.numero === numero);
   if (!d) return h('div', { class: 'page' }, h('p', { class: 'vide' }, `Le devis ${numero} n'existe pas.`), h('a', { class: 'bouton-texte', href: '#/' }, 'Retour aux devis'));
   const e = etatAffiche(d, new Date());
-  const verrou = d.signature !== null || d.etat === 'refuse';
+  const verrou = !modifiable(d);
+  preparerPdf(d);   // prêt AVANT le toucher : le partage s'ouvre sans attente (iPhone exige un geste « frais »)
   const t = totaux(d.lignes, d.reglages);
   const valides = lignesValides(d.lignes);
   const pret = valides.length > 0 && d.client.nom.trim() !== '';
@@ -98,7 +99,7 @@ function actions(d: Devis, pret: boolean, verrou: boolean, niveau: 'J3' | 'J7' |
   const possibles: Action[] = [];
   if (niveau) possibles.push({ cle: 'relancer', libelle: niveau === 'J7' ? 'Relancer une 2e fois' : 'Relancer par WhatsApp', icone: 'whatsapp', faire: () => relancer(d, niveau), actif: true });
   if (!d.envoyeLe) possibles.push({ cle: 'envoyer', libelle: 'Envoyer par WhatsApp', icone: 'whatsapp', faire: () => envoyer(d), actif: pret });
-  if (!d.signature && d.etat !== 'refuse') possibles.push({ cle: 'signer', libelle: 'Faire signer « bon pour accord »', icone: 'signer', faire: () => feuilleSignature(d), actif: pret });
+  if (!d.signature && d.etat !== 'refuse' && etatAffiche(d, new Date()) !== 'expire') possibles.push({ cle: 'signer', libelle: 'Faire signer « bon pour accord »', icone: 'signer', faire: () => feuilleSignature(d), actif: pret });
   if (d.envoyeLe) possibles.push({ cle: 'renvoyer', libelle: 'Renvoyer le PDF par WhatsApp', icone: 'whatsapp', faire: () => envoyer(d), actif: pret });
   const [premiere, ...autres] = possibles;
   return [
@@ -216,17 +217,20 @@ function feuilleQuantite(d: Devis, poste: Poste | null, index: number | null) {
     const calculer = (): { quantite: number; cotes?: [number, number] } | null => {
       if (enSurface && !modeDirect) {
         const L = lireQuantite(longueur), l = lireQuantite(largeur);
-        if (L === null || l === null || L === 0 || l === 0) return null;
-        return { quantite: surface(L, l), cotes: [L, l] };
+        if (L === null || l === null) return null;
+        const q = surface(L, l);
+        return quantiteRetenue(q, base.prix) ? { quantite: q, cotes: [L, l] } : null;
       }
       const q = lireQuantite(directe);
-      return q && q > 0 ? { quantite: q } : null;
+      return q !== null && quantiteRetenue(q, base.prix) ? { quantite: q } : null;
     };
     const maj = () => {
       const r = calculer();
       const saisies = enSurface && !modeDirect ? [longueur, largeur] : [directe];
-      erreur.textContent = saisies.some((v) => v.trim() !== '' && lireQuantite(v) === null)
-        ? 'Un nombre avec deux chiffres après la virgule au plus (ex. 4,50).' : '';
+      const malEcrit = saisies.some((v) => v.trim() !== '' && lireQuantite(v) === null);
+      const toutRempli = saisies.every((v) => v.trim() !== '');
+      erreur.textContent = malEcrit ? 'Un nombre avec deux chiffres après la virgule au plus (ex. 4,50).'
+        : toutRempli && !r ? 'Cette quantité donne un montant nul : vérifiez les chiffres.' : '';
       if (enSurface && !modeDirect) {
         const L = lireQuantite(longueur) ?? 0, l = lireQuantite(largeur) ?? 0;
         zoneDessin.replaceChildren(L && l ? dessinSurface(L, l, surface(L, l)) : h('p', { class: 'dessin-attente' }, 'Tapez la longueur et la largeur : la pièce se dessine à l\'échelle.'));
@@ -311,23 +315,40 @@ function feuilleSignature(d: Devis) {
 }
 
 // ------------------------------------------------------------------ PDF, envoi, relance, version
+const pret = new Map<string, { cle: string; pdf: Uint8Array }>();
+const cleDe = (d: Devis) => JSON.stringify([d, etat.artisan], (_k, v) => (v instanceof Uint8Array ? v.length : v));
+
+/** Le PDF du devis tel qu'il est, fabriqué dès l'affichage et gardé tant que rien ne change. */
+function preparerPdf(d: Devis) {
+  const cle = cleDe(d);
+  if (pret.get(d.numero)?.cle === cle) return;
+  void devisPdf(d, etat.artisan).then((pdf) => pret.set(d.numero, { cle, pdf }));
+}
+async function pdfDe(d: Devis): Promise<Uint8Array> {
+  const p = pret.get(d.numero);
+  return p && p.cle === cleDe(d) ? p.pdf : devisPdf(d, etat.artisan);
+}
+
 async function apercu(d: Devis) {
-  const pdf = await devisPdf(d, etat.artisan);
+  const pdf = await pdfDe(d);
   const url = URL.createObjectURL(new Blob([pdf as BlobPart], { type: 'application/pdf' }));
-  window.open(url, '_blank', 'noopener');
+  if (!ouvrirFenetre(url)) annoncer('Le navigateur a bloqué l’ouverture du PDF : touchez de nouveau « Voir le PDF ».');
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 async function envoyer(d: Devis) {
-  const pdf = await devisPdf(d, etat.artisan);
+  const pdf = await pdfDe(d);
   const r = await partager(pdf, `Devis ${d.numero}.pdf`, messageEnvoi(d, etat.artisan), telephoneWa(d.client.telephone));
   if (r === 'annule') return;
+  if (r === 'bloque') { annoncer('WhatsApp n’a pas pu s’ouvrir (fenêtre bloquée) : le devis n’est pas marqué envoyé. Touchez de nouveau « Envoyer ».'); return; }
   if (d.etat === 'brouillon') await enregistrer({ ...d, etat: 'envoye', envoyeLe: new Date().toISOString() });
   annoncer(r === 'partage' ? `Devis ${d.numero} partagé.` : `PDF téléchargé ; WhatsApp s'ouvre avec le message pour ${d.client.nom}.`);
 }
 
 async function relancer(d: Devis, niveau: 'J3' | 'J7') {
-  window.open(lienWa(telephoneWa(d.client.telephone), messageRelance(d, etat.artisan, niveau)), '_blank', 'noopener');
+  if (!ouvrirFenetre(lienWa(telephoneWa(d.client.telephone), messageRelance(d, etat.artisan, niveau)))) {
+    annoncer('WhatsApp n’a pas pu s’ouvrir : la relance n’est pas comptée.'); return;
+  }
   await enregistrer({ ...d, relances: [...d.relances, new Date().toISOString()] });
   annoncer(`Relance ouverte dans WhatsApp pour ${d.client.nom}.`);
 }
