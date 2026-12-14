@@ -1,4 +1,22 @@
-# Souche — le devis de l'artisan, fait sur le chantier
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img alt="vitrine-devis" src="docs/logo-light.svg" width="520">
+  </picture>
+</p>
+
+<p align="center"><b>Le devis de l'artisan, fait sur le chantier : quantités à l'échelle, signé au doigt, hors connexion.</b></p>
+
+<p align="center">
+  <a href="https://souche-devis.netlify.app"><img alt="démo: en ligne" src="https://img.shields.io/badge/d%C3%A9mo-en%20ligne-a16207?style=for-the-badge&labelColor=1f2328"></a>
+  <img alt="hors connexion: oui" src="https://img.shields.io/badge/hors%20connexion-oui-3a4048?style=for-the-badge&labelColor=1f2328">
+</p>
+
+<p align="center">
+  <a href="#pour-qui-et-ce-que-ça-empêche">Pour qui</a> •
+  <a href="#résultats-détail-et-commandes-dans-mesuresmd">Résultats</a> •
+  <a href="#lancer">Lancer</a>
+</p>
 
 **Démonstration** (artisan et clients fictifs) d'un outil de devis pour artisans au Maroc : carreleurs, plombiers,
 peintres, électriciens. Le devis se fait **sur le téléphone, chez le client**, en moins de deux minutes.

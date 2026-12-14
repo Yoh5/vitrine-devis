@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 426 170" width="426" height="170" role="img" aria-label="vitrine-devis">
+  <title>vitrine-devis</title>
+  <g transform="translate(0.0 0.0) scale(1.0)"><rect x="14" y="104" width="132" height="34" rx="5" fill="#f2f2ee"/>
+  <path d="M30 104 v12 M48 104 v18 M66 104 v12 M84 104 v18 M102 104 v12 M120 104 v18" stroke="#0d1117" stroke-width="4"/>
+  <path d="M60 86 L118 28 l16 16 L76 102 l-22 6 z" fill="#facc15"/><path d="M118 28 l16 16" stroke="#0d1117" stroke-width="4"/></g>
+  <rect x="180" y="36" width="222.2" height="74" rx="14" fill="#facc15"/>
+  <text x="200.0" y="90.0" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="52" font-weight="800" fill="#0d1117" textLength="182.2" lengthAdjust="spacingAndGlyphs">Souche</text>
+  <text x="184.0" y="148.0" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#f2f2ee" letter-spacing="10" textLength="102.0" lengthAdjust="spacingAndGlyphs">DEVIS</text>
+</svg>
